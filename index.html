@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ten Goose Boxing — Van Nuys, CA</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a; --deep: #111111; --red: #C0170F; --red-bright: #E8200F;
+    --white: #F5F0E8; --grey: #2a2a2a; --gold: #C9A84C; --gold-bright: #F0C040;
+    --ring-light: #fff5d6;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--black); color:var(--white); font-family:'Barlow Condensed',sans-serif; overflow-x:hidden; cursor:crosshair; }
+
+  /* HEADER */
+  #site-header { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(10,10,10,0.96); border-bottom:2px solid var(--red); padding:14px 40px; display:flex; justify-content:space-between; align-items:center; opacity:0; transform:translateY(-100%); transition:opacity 0.4s ease,transform 0.4s ease; pointer-events:none; }
+  #site-header.visible { opacity:1; transform:translateY(0); pointer-events:all; }
+  .header-logo { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:var(--white); text-decoration:none; }
+  .header-logo span { color:var(--red); }
+  nav { display:flex; gap:28px; }
+  nav a { font-family:'Oswald',sans-serif; font-size:13px; font-weight:600; letter-spacing:3px; color:var(--white); text-decoration:none; text-transform:uppercase; position:relative; transition:color 0.2s; }
+  nav a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:var(--red); transition:width 0.2s; }
+  nav a:hover { color:var(--red); }
+  nav a:hover::after { width:100%; }
+
+  /* HERO */
+  #hero { height:100vh; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; background:var(--black); }
+  .ring-wrap { position:absolute; inset:0; }
+  /* Full-width red bleed — no ring box, no ropes */
+  .ring-bleed { position:absolute; inset:0; background:radial-gradient(ellipse at 0% 50%,rgba(192,23,15,0.45) 0%,transparent 55%),radial-gradient(ellipse at 100% 50%,rgba(192,23,15,0.45) 0%,transparent 55%),radial-gradient(ellipse at 50% 100%,rgba(140,10,5,0.3) 0%,transparent 60%); opacity:0; transition:opacity 0.8s; pointer-events:none; z-index:1; }
+  .ring-bleed.on { opacity:1; }
+  /* Subtle warm centre wash from lights */
+  .ring-flood { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 30%,rgba(255,240,160,0.08) 0%,transparent 65%); opacity:0; transition:opacity 0.6s; pointer-events:none; z-index:1; }
+  .ring-flood.on { opacity:1; }
+  /* Lights sit at top of viewport, spread full width */
+  .ring-lights { position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-around; padding:0 8%; z-index:10; pointer-events:none; }
+  .light-fixture { display:flex; flex-direction:column; align-items:center; }
+  .light-cable { width:2px; height:48px; background:#333; }
+  .light-bulb { width:24px; height:32px; background:#222; border-radius:4px 4px 8px 8px; transition:background 0.05s; }
+  .light-bulb.on { background:var(--ring-light); box-shadow:0 0 20px 8px rgba(255,245,180,0.9),0 0 80px 30px rgba(255,240,150,0.5),0 0 200px 80px rgba(255,220,100,0.15); }
+  .hero-content { position:relative; z-index:20; text-align:center; opacity:0; transform:translateY(60px) scale(0.92); pointer-events:none; }
+  .hero-content.slammed { animation:slam-in 0.35s cubic-bezier(0.22,1.2,0.36,1) forwards; pointer-events:all; }
+  @keyframes slam-in { 0%{opacity:0;transform:translateY(-80px) scale(1.15)} 60%{opacity:1;transform:translateY(8px) scale(0.97)} 80%{transform:translateY(-4px) scale(1.01)} 100%{opacity:1;transform:translateY(0) scale(1)} }
+  .hero-eyebrow { font-family:'Oswald',sans-serif; font-size:13px; font-weight:600; letter-spacing:8px; color:var(--red); text-transform:uppercase; margin-bottom:8px; }
+  .hero-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(72px,10vw,130px); line-height:0.9; color:var(--white); letter-spacing:4px; }
+  .hero-title .red { color:var(--red); }
+  .hero-subtitle { font-family:'Oswald',sans-serif; font-size:16px; font-weight:400; letter-spacing:5px; color:rgba(245,240,232,0.6); text-transform:uppercase; margin-top:8px; margin-bottom:40px; }
+  .hero-ctas { display:flex; gap:16px; justify-content:center; opacity:0; }
+  .hero-ctas.slammed { animation:slam-in 0.35s cubic-bezier(0.22,1.2,0.36,1) 0.18s forwards; }
+  .btn { font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; letter-spacing:4px; text-transform:uppercase; padding:16px 36px; text-decoration:none; cursor:pointer; border:none; transition:all 0.15s; position:relative; overflow:hidden; display:inline-block; }
+  .btn-primary { background:var(--red); color:var(--white);  }
+  .btn-primary:hover { background:var(--red-bright); transform:translateY(-2px); }
+  .btn-secondary { background:transparent; color:var(--white); border:2px solid var(--white);  }
+  .btn-secondary:hover { border-color:var(--red); color:var(--red); transform:translateY(-2px); }
+  .btn-gold { background:var(--gold); color:var(--black);  font-weight:700; }
+  .btn-gold:hover { background:var(--gold-bright); transform:translateY(-2px); }
+  .scroll-hint { position:absolute; bottom:32px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; opacity:0; transition:opacity 0.5s; }
+  .scroll-hint.show { opacity:0.4; animation:bounce-hint 2s ease-in-out infinite; }
+  .scroll-hint span { font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:4px; color:var(--white); }
+  .scroll-arrow { width:20px; height:20px; border-right:2px solid var(--white); border-bottom:2px solid var(--white); transform:rotate(45deg); }
+  @keyframes bounce-hint { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  /* SPEED BAG SECTION */
+  #bag-section { min-height:100vh; background:var(--deep); display:flex; align-items:center; justify-content:center; padding:80px 40px; position:relative; overflow:hidden; border-top:3px solid var(--red); }
+  .bag-layout { display:grid; grid-template-columns:1fr 1fr; gap:80px; max-width:1100px; width:100%; align-items:center; position:relative; z-index:1; }
+  .bag-side { display:flex; flex-direction:column; align-items:center; padding-top:20px; opacity:0; transform:translateX(-40px); transition:opacity 0.7s ease,transform 0.7s ease; }
+  .bag-side.in-view { opacity:1; transform:translateX(0); }
+  .bag-label { font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:5px; color:var(--red); text-transform:uppercase; margin-bottom:12px; }
+  .speed-bag-platform { width:140px; height:22px; background:linear-gradient(180deg,#666 0%,#444 100%); border-radius:4px; box-shadow:0 4px 12px rgba(0,0,0,0.6); position:relative; }
+  .speed-bag-platform::before { content:''; position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); width:8px; height:14px; background:#555; }
+  .speed-bag-swivel { width:16px; height:16px; background:radial-gradient(circle at 35% 35%,#aaa,#555); border-radius:50%; margin-top:14px; }
+  .speed-bag-string { width:3px; height:28px; background:linear-gradient(180deg,#888,#555); margin:0 auto; }
+  .speed-bag-wrap { transform-origin:top center; display:flex; flex-direction:column; align-items:center; cursor:pointer; user-select:none; }
+  .speed-bag { width:80px; height:105px; background:linear-gradient(145deg,#B22000 0%,#8B1500 35%,#5C0E00 65%,#8B1500 85%,#B22000 100%); border-radius:50% 50% 48% 48% / 38% 38% 58% 58%; position:relative; box-shadow:inset -14px 0 20px rgba(0,0,0,0.5),inset 6px 0 12px rgba(255,80,0,0.12),0 6px 20px rgba(0,0,0,0.7); transition:filter 0.1s; }
+  .speed-bag::before { content:''; position:absolute; top:10%; bottom:10%; left:50%; transform:translateX(-50%); width:2px; background:rgba(0,0,0,0.3); border-radius:2px; }
+  .speed-bag::after { content:''; position:absolute; left:10%; right:10%; top:50%; transform:translateY(-50%); height:2px; background:rgba(0,0,0,0.3); border-radius:2px; }
+  .bag-shine { position:absolute; top:12%; left:18%; width:28%; height:30%; background:radial-gradient(ellipse,rgba(255,150,80,0.22) 0%,transparent 70%); border-radius:50%; pointer-events:none; }
+  .bag-nipple { width:12px; height:18px; background:linear-gradient(180deg,#8B1500,#5C0E00); border-radius:0 0 50% 50%; margin-top:-2px; }
+  .hit-flash-speed { position:absolute; inset:-8px; background:radial-gradient(circle,rgba(255,120,0,0.55) 0%,transparent 65%); border-radius:50%; opacity:0; pointer-events:none; }
+  .hit-counter { margin-top:24px; font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--red); letter-spacing:4px; min-height:60px; text-align:center; }
+  .hit-counter span { font-size:13px; font-family:'Oswald',sans-serif; color:rgba(245,240,232,0.4); letter-spacing:4px; display:block; }
+  .about-side { opacity:0; transform:translateX(40px); transition:opacity 0.7s ease 0.2s,transform 0.7s ease 0.2s; }
+  .about-side.in-view { opacity:1; transform:translateX(0); }
+  .section-tag { font-family:'Oswald',sans-serif; font-size:11px; font-weight:700; letter-spacing:6px; color:var(--red); text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:12px; }
+  .section-tag::before { content:''; display:block; width:32px; height:2px; background:var(--red); }
+  .about-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(44px,5vw,72px); line-height:0.95; color:var(--white); margin-bottom:24px; letter-spacing:2px; }
+  .about-title em { font-style:normal; color:var(--red); }
+  .about-body { font-size:17px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:16px; max-width:480px; }
+  .about-body strong { color:var(--white); font-weight:700; }
+  .stats-row { display:flex; gap:32px; margin-top:32px; padding-top:32px; border-top:1px solid rgba(255,255,255,0.1); }
+  .stat-num { font-family:'Bebas Neue',sans-serif; font-size:52px; color:var(--red); line-height:1; letter-spacing:2px; }
+  .stat-label { font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:3px; color:rgba(245,240,232,0.5); text-transform:uppercase; }
+
+  /* BELT SECTION — perf-optimised, no animating filters */
+  #belt-section { min-height:90vh; background:#050505; display:flex; align-items:center; justify-content:center; flex-direction:column; position:relative; overflow:hidden; border-top:3px solid #1a1a1a; padding:100px 40px; contain:layout; }
+  /* Spotlight: static pseudo element, just fade in — no height transition */
+  #belt-section::before {
+    content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:600px; height:100%;
+    background:linear-gradient(180deg,rgba(255,240,150,0.12) 0%,rgba(255,220,100,0.05) 40%,transparent 75%);
+    clip-path:polygon(40% 0,60% 0,100% 100%,0% 100%);
+    opacity:0; transition:opacity 1s ease; pointer-events:none; z-index:0;
+  }
+  #belt-section.lit::before { opacity:1; }
+  /* Belt glow: a separate div behind the belt using box-shadow (GPU composited) */
+  .belt-glow { position:absolute; width:500px; height:120px; top:50%; left:50%; transform:translate(-50%,-50%); border-radius:50%; background:transparent; box-shadow:0 0 60px 30px rgba(201,168,76,0.25), 0 0 120px 60px rgba(201,168,76,0.1); opacity:0; transition:opacity 0.8s ease 0.5s; pointer-events:none; z-index:1; }
+  #belt-section.lit .belt-glow { opacity:1; }
+  .belt-wrap { position:relative; z-index:2; opacity:0; transform:translateY(40px); transition:opacity 0.7s ease 0.4s, transform 0.7s cubic-bezier(0.22,1,0.36,1) 0.4s; will-change:opacity,transform; }
+  .belt-wrap.in-view { opacity:1; transform:translateY(0); }
+  .belt { display:flex; align-items:center; width:700px; max-width:90vw; }
+  .belt-strap-left,.belt-strap-right { height:60px; flex:1; background:linear-gradient(180deg,#8B6914 0%,#C9A84C 25%,#F0C040 50%,#C9A84C 75%,#8B6914 100%); }
+  .belt-strap-left { border-radius:8px 0 0 8px; }
+  .belt-strap-right { border-radius:0 8px 8px 0; }
+  .strap-detail { width:100%; height:100%; background:repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(0,0,0,0.12) 19px),linear-gradient(180deg,rgba(255,255,255,0.15) 0%,transparent 40%,transparent 60%,rgba(0,0,0,0.2) 100%); border-radius:inherit; }
+  .belt-side-plate { width:80px; height:90px; background:linear-gradient(145deg,#B8960A 0%,#E8B830 30%,#F5D060 50%,#E8B830 70%,#9A7808 100%); border:3px solid #7A5A00; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; box-shadow:inset 0 0 10px rgba(0,0,0,0.3); }
+  .plate-star { font-size:16px; color:#7A5A00; }
+  .belt-center { width:160px; height:160px; background:linear-gradient(145deg,#9A7200 0%,#C9A030 15%,#F5D060 35%,#FFE080 50%,#F5D060 65%,#C9A030 85%,#9A7200 100%); border:5px solid #7A5800; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; box-shadow:inset 0 0 16px rgba(0,0,0,0.25), 0 4px 20px rgba(0,0,0,0.6); z-index:3; flex-shrink:0; }
+  .belt-center::before { content:''; position:absolute; inset:8px; border:2px solid rgba(255,220,80,0.4); border-radius:50%; }
+  .belt-eagle { font-size:36px; margin-bottom:4px; }
+  .belt-center-text { font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:3px; color:#4A3000; text-align:center; line-height:1.2; }
+  .belt-content { position:relative; z-index:2; text-align:center; margin-top:56px; opacity:0; transform:translateY(20px); transition:opacity 0.6s ease 0.8s,transform 0.6s ease 0.8s; will-change:opacity,transform; }
+  .belt-content.in-view { opacity:1; transform:translateY(0); }
+  .belt-tag { font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:6px; color:var(--gold); text-transform:uppercase; margin-bottom:16px; }
+  .belt-headline { font-family:'Bebas Neue',sans-serif; font-size:clamp(48px,6vw,80px); letter-spacing:3px; line-height:0.95; margin-bottom:16px; }
+  .belt-sub { font-size:17px; color:rgba(245,240,232,0.6); max-width:480px; margin:0 auto 36px; line-height:1.6; }
+
+  /* BRAND SECTION */
+  #brand-section { background:var(--deep); padding:120px 40px; border-top:3px solid var(--red); position:relative; overflow:hidden; contain:layout; }
+  .brand-inner { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+  .brand-header { text-align:center; margin-bottom:80px; }
+  .brand-header .section-tag { justify-content:center; }
+  .brand-header .section-tag::before { display:none; }
+  .brand-header h2 { font-family:'Bebas Neue',sans-serif; font-size:clamp(52px,6vw,88px); line-height:0.9; letter-spacing:3px; }
+  .brand-header p { font-size:18px; color:rgba(245,240,232,0.6); max-width:560px; margin:20px auto 0; line-height:1.6; }
+  .brand-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+  .brand-card { background:#0f0f0f; padding:56px 48px; position:relative; overflow:hidden; opacity:0; transform:translateY(30px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .brand-card.in-view { opacity:1; transform:translateY(0); }
+  .brand-card:nth-child(2) { transition-delay:0.15s; }
+  .brand-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+  .brand-card.cafe::before { background:linear-gradient(90deg,var(--gold),#8B6914); }
+  .brand-card.barber::before { background:linear-gradient(90deg,var(--red),#7A0000); }
+  .brand-icon { font-size:48px; margin-bottom:20px; display:block; }
+  .brand-card-name { font-family:'Bebas Neue',sans-serif; font-size:42px; letter-spacing:3px; margin-bottom:4px; }
+  .brand-card.cafe .brand-card-name { color:var(--gold); }
+  .brand-card.barber .brand-card-name { color:var(--red); }
+  .brand-card-sub { font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:4px; color:rgba(245,240,232,0.4); text-transform:uppercase; margin-bottom:24px; }
+  .brand-card-body { font-size:17px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:32px; }
+  .deal-badge { display:inline-flex; align-items:flex-start; gap:14px; padding:20px 24px; border:1px solid; position:relative; width:100%; }
+  .brand-card.cafe .deal-badge { border-color:rgba(201,168,76,0.3); background:rgba(201,168,76,0.05); }
+  .brand-card.barber .deal-badge { border-color:rgba(192,23,15,0.3); background:rgba(192,23,15,0.05); }
+  .deal-badge::before { content:'MEMBER DEAL'; position:absolute; top:-9px; left:16px; font-family:'Oswald',sans-serif; font-size:10px; font-weight:700; letter-spacing:3px; padding:2px 8px; }
+  .brand-card.cafe .deal-badge::before { background:var(--gold); color:var(--black); }
+  .brand-card.barber .deal-badge::before { background:var(--red); color:var(--white); }
+  .deal-text { font-size:15px; color:rgba(245,240,232,0.8); line-height:1.5; }
+  .deal-text strong { color:var(--white); font-size:17px; display:block; margin-bottom:4px; }
+  .brand-connector { grid-column:1/-1; background:linear-gradient(90deg,#0f0f0f,#1a1a1a,#0f0f0f); padding:40px 48px; text-align:center; border-top:1px solid #1a1a1a; opacity:0; transform:translateY(20px); transition:opacity 0.6s ease 0.3s,transform 0.6s ease 0.3s; }
+  .brand-connector.in-view { opacity:1; transform:translateY(0); }
+  .connector-text { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:4px; color:rgba(245,240,232,0.5); }
+  .connector-text span { color:var(--red); }
+
+  /* CLASSES */
+  #classes { background:var(--black); padding:120px 40px; border-top:3px solid #1a1a1a; position:relative; overflow:hidden; }
+  .classes-inner { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+  .section-header { margin-bottom:64px; }
+  .section-header h2 { font-family:'Bebas Neue',sans-serif; font-size:clamp(52px,6vw,88px); line-height:0.9; letter-spacing:3px; }
+  .classes-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .class-card { background:var(--grey); padding:40px 32px; position:relative; overflow:hidden; opacity:0; transform:translateY(30px); transition:opacity 0.5s ease,transform 0.5s ease,background 0.2s; }
+  .class-card.in-view { opacity:1; transform:translateY(0); }
+  .class-card:nth-child(2){transition-delay:0.1s;} .class-card:nth-child(3){transition-delay:0.2s;}
+  .class-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:0; background:var(--red); transition:height 0.3s; }
+  .class-card:hover { background:#1f1f1f; } .class-card:hover::before { height:100%; }
+  .card-num { font-family:'Bebas Neue',sans-serif; font-size:64px; color:rgba(192,23,15,0.2); line-height:1; margin-bottom:8px; }
+  .card-title { font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:2px; margin-bottom:16px; }
+  .card-body { font-size:15px; color:rgba(245,240,232,0.6); line-height:1.6; }
+
+  /* FOOTER */
+  footer { background:#050505; border-top:3px solid var(--red); padding:48px 40px; display:flex; justify-content:space-between; align-items:center; }
+  .footer-name { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:4px; }
+  .footer-name span { color:var(--red); }
+  .footer-address { font-size:13px; letter-spacing:2px; color:rgba(245,240,232,0.4); text-align:right; line-height:1.8; }
+
+  /* MODAL */
+  #contact-modal { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+  #contact-modal.open { opacity:1; pointer-events:all; }
+  .modal-backdrop { position:absolute; inset:0; background:rgba(0,0,0,0.92); cursor:pointer; }
+  .modal-box { position:relative; z-index:1; background:var(--deep); border:2px solid var(--red); padding:56px 48px; width:100%; max-width:520px; transform:translateY(30px) scale(0.96); transition:transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+  #contact-modal.open .modal-box { transform:translateY(0) scale(1); }
+  .modal-close { position:absolute; top:20px; right:20px; width:36px; height:36px; background:none; border:1px solid rgba(255,255,255,0.2); color:var(--white); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:border-color 0.2s,color 0.2s; }
+  .modal-close:hover { border-color:var(--red); color:var(--red); }
+  .modal-title { font-family:'Bebas Neue',sans-serif; font-size:48px; letter-spacing:3px; margin-bottom:8px; }
+  .modal-sub { font-size:13px; letter-spacing:3px; color:rgba(245,240,232,0.4); text-transform:uppercase; margin-bottom:36px; }
+  .form-group { margin-bottom:20px; }
+  .form-group label { display:block; font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:4px; color:var(--red); text-transform:uppercase; margin-bottom:8px; }
+  .form-group input,.form-group textarea { width:100%; background:rgba(255,255,255,0.04); border:none; border-bottom:2px solid rgba(255,255,255,0.2); color:var(--white); font-family:'Barlow Condensed',sans-serif; font-size:16px; padding:12px 0; outline:none; transition:border-color 0.2s; }
+  .form-group input:focus,.form-group textarea:focus { border-bottom-color:var(--red); }
+  .form-group textarea { height:80px; resize:none; }
+  .form-submit { width:100%; padding:18px; background:var(--red); color:var(--white); font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; letter-spacing:5px; text-transform:uppercase; border:none; cursor:pointer; margin-top:8px; transition:background 0.2s; }
+  .form-submit:hover { background:var(--red-bright); }
+  @keyframes shake { 0%{transform:translate(0,0)} 15%{transform:translate(-3px,2px)} 30%{transform:translate(3px,-2px)} 45%{transform:translate(-2px,3px)} 60%{transform:translate(2px,-1px)} 75%{transform:translate(-1px,2px)} 100%{transform:translate(0,0)} }
+  .shake { animation:shake 0.3s ease-out; }
+
+  @media(max-width:768px) {
+    .bag-layout,.brand-grid{grid-template-columns:1fr;}
+    .brand-connector{grid-column:1;}
+    .classes-grid{grid-template-columns:1fr;}
+    nav{gap:12px;} nav a{font-size:11px;letter-spacing:1px;}
+    .belt{width:100%;} .belt-center{width:120px;height:120px;}
+    footer{flex-direction:column;gap:16px;text-align:center;}
+    .footer-address{text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<header id="site-header">
+  <a href="#" class="header-logo">TEN <span>GOOSE</span></a>
+  <nav>
+    <a href="https://tengooseshop.com" target="_blank">Shop</a>
+    <a href="#brand-section">Cafe</a>
+    <a href="#brand-section">Barbershop</a>
+    <a href="#" onclick="openContact();return false;">Contact</a>
+    <a href="#classes">Classes</a>
+  </nav>
+</header>
+
+<section id="hero">
+  <div class="ring-wrap">
+    <div class="ring-flood" id="ringFlood"></div>
+    <div class="ring-bleed" id="ringBleed"></div>
+    <div class="ring-lights" id="ringLights">
+      <div class="light-fixture"><div class="light-cable"></div><div class="light-bulb" id="bulb0"></div></div>
+      <div class="light-fixture"><div class="light-cable"></div><div class="light-bulb" id="bulb1"></div></div>
+      <div class="light-fixture"><div class="light-cable"></div><div class="light-bulb" id="bulb2"></div></div>
+      <div class="light-fixture"><div class="light-cable"></div><div class="light-bulb" id="bulb3"></div></div>
+      <div class="light-fixture"><div class="light-cable"></div><div class="light-bulb" id="bulb4"></div></div>
+    </div>
+  </div>
+  <div class="hero-content" id="heroContent">
+    <div class="hero-eyebrow">Van Nuys, California</div>
+    <div class="hero-title">Ten <span class="red">Goose</span><br>Boxing</div>
+    <div class="hero-subtitle">Home of Champions · Est. 1990</div>
+    <div class="hero-ctas" id="heroCtas">
+      <a href="https://tengooseshop.com" target="_blank" class="btn btn-primary">Shop Merch</a>
+      <a href="#" class="btn btn-secondary" onclick="openContact();return false;">Contact Us</a>
+    </div>
+  </div>
+  <div class="scroll-hint" id="scrollHint"><span>Scroll</span><div class="scroll-arrow"></div></div>
+</section>
+
+<section id="bag-section">
+  <div class="bag-layout">
+    <div class="bag-side" id="bagSide">
+      <div class="bag-label">Click to Hit</div>
+      <div class="speed-bag-platform"></div>
+      <div class="speed-bag-swivel"></div>
+      <div class="speed-bag-string"></div>
+      <div class="speed-bag-wrap" id="speedBagWrap">
+        <div class="speed-bag" id="speedBag">
+          <div class="bag-shine"></div>
+          <div class="hit-flash-speed" id="hitFlashSpeed"></div>
+        </div>
+        <div class="bag-nipple"></div>
+      </div>
+      <div class="hit-counter" id="hitCounter">0<span>HITS</span></div>
+    </div>
+    <div class="about-side" id="aboutSide">
+      <div class="section-tag">About the Gym</div>
+      <h2 class="about-title">Where<br><em>Champions</em><br>Are Made.</h2>
+      <p class="about-body"><strong>Ten Goose Boxing has been Van Nuys' home of serious training for over 30 years.</strong> Founded by legendary trainer Joe Goossen, this is where Shane Mosley, Diego Corrales, and Joel Casamayor built the skills that took them to the top of the sport.</p>
+      <p class="about-body">Now under the direction of <strong>Ricky Funez</strong> — a Joe Goossen protégé who grew up in this gym — Ten Goose continues to produce elite fighters while welcoming anyone serious about the sport. Most recently, WBC title challenger Hamzah Sheeraz spent his full training camp here.</p>
+      <p class="about-body">This isn't a fitness studio. It's a real boxing gym. Come ready to work.</p>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-num">30+</div><div class="stat-label">Years Training</div></div>
+        <div class="stat-item"><div class="stat-num">World</div><div class="stat-label">Champions Trained</div></div>
+        <div class="stat-item"><div class="stat-num">All</div><div class="stat-label">Levels Welcome</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="belt-section">
+  <div class="belt-glow" id="beltGlow"></div>
+  <div class="belt-wrap" id="beltWrap">
+    <div class="belt">
+      <div class="belt-strap-left"><div class="strap-detail"></div></div>
+      <div class="belt-side-plate"><div class="plate-star">★</div><div class="plate-star">★</div><div class="plate-star">★</div></div>
+      <div class="belt-center">
+        <div class="belt-eagle">🥊</div>
+        <div class="belt-center-text">WORLD<br>CHAMPION<br>TEN GOOSE</div>
+      </div>
+      <div class="belt-side-plate"><div class="plate-star">★</div><div class="plate-star">★</div><div class="plate-star">★</div></div>
+      <div class="belt-strap-right"><div class="strap-detail"></div></div>
+    </div>
+  </div>
+  <div class="belt-content" id="beltContent">
+    <div class="belt-tag">The Legacy</div>
+    <div class="belt-headline">Train Like<br>A Champ.</div>
+    <div class="belt-sub">World champions have walked these floors. The same coaching, the same ring, the same standard — available to anyone with the drive to show up.</div>
+    <a href="#" class="btn btn-gold" onclick="openContact();return false;">Start Training Today</a>
+  </div>
+</section>
+
+<section id="brand-section">
+  <div class="brand-inner">
+    <div class="brand-header">
+      <div class="section-tag">The Ten Goose Experience</div>
+      <h2>More Than<br>A Gym.</h2>
+      <p>Ten Goose isn't just where you train. It's where you fuel up before and look sharp after. Our cafe and barbershop are right on site — and members get hooked up.</p>
+    </div>
+    <div class="brand-grid">
+      <div class="brand-card cafe" id="cafeCard">
+        <span class="brand-icon">☕</span>
+        <div class="brand-card-name">Ten Goose Coffee</div>
+        <div class="brand-card-sub">Coffee Truck · On Site · 7am – 2pm</div>
+        <p class="brand-card-body">Start your session right. Ten Goose Coffee serves specialty drinks from the truck right outside the gym — lattes, espresso, and seasonal specials. Real fuel for real training.</p>
+        <div class="deal-badge">
+          <div class="deal-text"><strong>Gym Member Deal</strong>Show your Ten Goose membership and get a free size upgrade on any drink, any day. Train hard, sip harder.</div>
+        </div>
+      </div>
+      <div class="brand-card barber" id="barberCard">
+        <span class="brand-icon">✂️</span>
+        <div class="brand-card-name">Left Hook Barbershop</div>
+        <div class="brand-card-sub">Next Door · Tue – Sat · 10am – 6pm</div>
+        <p class="brand-card-body">Walk next door to Left Hook — home of Eddie El Barber, 20+ years of experience and a clientele of pro fighters and athletes. You train like a pro. Look like one too.</p>
+        <div class="deal-badge">
+          <div class="deal-text"><strong>Gym Member Deal</strong>Ten Goose members get priority booking and a discount on their first cut. Ask at the front desk for your member code.</div>
+        </div>
+      </div>
+      <div class="brand-connector" id="brandConnector">
+        <div class="connector-text">One Block. Three Businesses. <span>One Brand.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="classes">
+  <div class="classes-inner">
+    <div class="section-header">
+      <div class="section-tag">Training Programs</div>
+      <h2>Get In<br>The Ring.</h2>
+    </div>
+    <div class="classes-grid">
+      <div class="class-card" id="card0"><div class="card-num">01</div><div class="card-title">Private Sessions</div><div class="card-body">One-on-one coaching with Ricky or staff trainers. Tailored to your goals — competition prep, fitness, or fundamentals. The fastest path to real improvement.</div></div>
+      <div class="class-card" id="card1"><div class="card-num">02</div><div class="card-title">Group Classes</div><div class="card-body">Train alongside serious fighters in a structured setting. Conditioning, technique, and sparring. All levels, real atmosphere.</div></div>
+      <div class="class-card" id="card2"><div class="card-num">03</div><div class="card-title">Youth Boxing</div><div class="card-body">Building discipline, confidence, and character in young athletes. The same program that turned troubled kids into champions for three decades.</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-name">Ten <span>Goose</span> Boxing</div>
+  <div class="footer-address">14420 Friar St, Van Nuys, CA 91401<br>(818) 300-5622</div>
+</footer>
+
+<div id="contact-modal">
+  <div class="modal-backdrop" onclick="closeContact()"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeContact()">✕</button>
+    <div class="modal-title">Get In Touch</div>
+    <div class="modal-sub">Ten Goose Boxing · Van Nuys</div>
+    <div class="form-group"><label>Name</label><input type="text" placeholder="Your name"></div>
+    <div class="form-group"><label>Phone</label><input type="tel" placeholder="(818) 000-0000"></div>
+    <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com"></div>
+    <div class="form-group"><label>Message</label><textarea placeholder="Tell us what you're looking for..."></textarea></div>
+    <button class="form-submit">Send Message</button>
+  </div>
+</div>
+
+<script>
+let heroShown = false;
+let hitCount = 0;
+let bagAngle = 0, bagVelocity = 0;
+const BAG_DAMPING = 0.91, BAG_GRAVITY = 0.012;
+let bagRAF = null, beltTriggered = false;
+
+window.addEventListener('load', () => setTimeout(triggerLights, 300));
+
+function triggerLights() {
+  [0,1,2,3,4].forEach((i,idx) => setTimeout(() => flickerBulb(i), idx * 100));
+  setTimeout(() => {
+    document.getElementById('ringFlood').classList.add('on');
+    document.getElementById('ringBleed').classList.add('on');
+    slamHero();
+  }, 1000);
+}
+
+function flickerBulb(index) {
+  const bulb = document.getElementById('bulb' + index);
+  const pattern = [1,0,1,0,0,1,0,1,1];
+  let step = 0;
+  const tick = () => {
+    if (step >= pattern.length) { bulb.classList.add('on'); return; }
+    pattern[step] ? bulb.classList.add('on') : bulb.classList.remove('on');
+    step++;
+    setTimeout(tick, 55 + Math.random() * 75);
+  };
+  tick();
+}
+
+function slamHero() {
+  if (heroShown) return;
+  heroShown = true;
+  document.getElementById('heroContent').classList.add('slammed');
+  setTimeout(() => document.getElementById('heroCtas').classList.add('slammed'), 180);
+  setTimeout(() => document.getElementById('site-header').classList.add('visible'), 400);
+  setTimeout(() => document.getElementById('scrollHint').classList.add('show'), 1300);
+  document.body.classList.add('shake');
+  setTimeout(() => document.body.classList.remove('shake'), 350);
+}
+
+let ticking = false;
+window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(handleScroll); ticking = true; } });
+
+function handleScroll() {
+  ticking = false;
+  const vh = window.innerHeight;
+  if (document.getElementById('bag-section').getBoundingClientRect().top < vh * 0.75) {
+    document.getElementById('bagSide').classList.add('in-view');
+    document.getElementById('aboutSide').classList.add('in-view');
+  }
+  if (document.getElementById('belt-section').getBoundingClientRect().top < vh * 0.65 && !beltTriggered) {
+    beltTriggered = true;
+    document.getElementById('belt-section').classList.add('lit');
+    setTimeout(() => {
+      document.getElementById('beltWrap').classList.add('in-view');
+      document.getElementById('beltContent').classList.add('in-view');
+    }, 350);
+  }
+  if (document.getElementById('brand-section').getBoundingClientRect().top < vh * 0.75) {
+    document.getElementById('cafeCard').classList.add('in-view');
+    document.getElementById('barberCard').classList.add('in-view');
+    document.getElementById('brandConnector').classList.add('in-view');
+  }
+  ['card0','card1','card2'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (el.getBoundingClientRect().top < vh * 0.85) setTimeout(() => el.classList.add('in-view'), i * 100);
+  });
+}
+
+const speedBagWrap = document.getElementById('speedBagWrap');
+const speedBag = document.getElementById('speedBag');
+const hitFlashSpeed = document.getElementById('hitFlashSpeed');
+const hitCounterEl = document.getElementById('hitCounter');
+
+speedBagWrap.addEventListener('click', punchSpeedBag);
+speedBagWrap.addEventListener('touchstart', e => { e.preventDefault(); punchSpeedBag(); }, { passive:false });
+
+function punchSpeedBag() {
+  bagVelocity += 4 + Math.random() * 2;
+  if (bagVelocity > 12) bagVelocity = 12;
+  hitFlashSpeed.style.opacity = '1';
+  setTimeout(() => { hitFlashSpeed.style.opacity = '0'; }, 60);
+  speedBag.style.filter = 'brightness(1.5)';
+  setTimeout(() => { speedBag.style.filter = ''; }, 80);
+  hitCount++;
+  hitCounterEl.innerHTML = hitCount + '<span>HITS</span>';
+  if (!bagRAF) physicsLoop();
+}
+
+function physicsLoop() {
+  bagVelocity += -BAG_GRAVITY * bagAngle * 50;
+  bagVelocity *= BAG_DAMPING;
+  bagAngle += bagVelocity;
+  speedBagWrap.style.transform = `rotate(${bagAngle}deg)`;
+  if (Math.abs(bagVelocity) < 0.04 && Math.abs(bagAngle) < 0.08) {
+    bagAngle = 0; bagVelocity = 0;
+    speedBagWrap.style.transform = 'rotate(0deg)';
+    bagRAF = null; return;
+  }
+  bagRAF = requestAnimationFrame(physicsLoop);
+}
+
+function openContact() { document.getElementById('contact-modal').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeContact() { document.getElementById('contact-modal').classList.remove('open'); document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeContact(); });
+handleScroll();
+</script>
+</body>
+</html>
